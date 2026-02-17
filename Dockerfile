@@ -2,34 +2,29 @@
 FROM node:18-alpine as client-builder
 WORKDIR /app/client
 
-# Copy client package files
 COPY client/package*.json ./
 RUN npm install
 
-# Copy client source code
 COPY client/ .
 RUN npm run build
 
 
-# Stage 2: Setup the Server
+# Stage 2: Production Server
 FROM node:18-alpine
-WORKDIR /app/server
+WORKDIR /app
 
-# Instalar dependencias del sistema (FFmpeg para conversión de audio)
 RUN apk add --no-cache ffmpeg
 
-# Copy server package files
 COPY server/package*.json ./
-RUN npm install
+RUN npm install --production
 
-# Copy server source code
 COPY server/ .
 
-# Copy built frontend assets from Stage 1
-COPY --from=client-builder /app/client/dist /app/client/dist
+COPY --from=client-builder /app/client/dist ./client/dist
 
-# Expose port
-EXPOSE 3000
+ENV NODE_ENV=production
+ENV PORT=10000
 
-# Start command
+EXPOSE 10000
+
 CMD ["node", "index-minimal.js"]
